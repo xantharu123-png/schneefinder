@@ -9,10 +9,10 @@ const STUNDE = 3600_000;
 const FRISCH = { schedule: 4.5 * STUNDE, push: 12 * STUNDE, workflow_dispatch: 0 };
 const WARNUNG_AB = 24 * STUNDE;
 
-// Online-Daten passen nur, wenn dieselben Orte und Rasterpunkte darin stehen.
+// Online-Daten passen nur, wenn dieselben Orte und Rasterpunkte darin stehen, dazu die Messungen für die Ortssuche.
 export function passt(online, orte, raster) {
   const kern = o => [o.id, o.name, o.land, o.hoehe, o.lat, o.lon].join('|');
-  return online?.orte?.map(kern).join() === orte.map(kern).join() && online.raster?.punkte?.length === raster.punkte.length;
+  return online?.orte?.map(kern).join() === orte.map(kern).join() && online.raster?.punkte?.length === raster.punkte.length && Array.isArray(online.messungen);
 }
 export function entscheiden({ ereignis, alter, brauchbar, erzwingen }) {
   if (erzwingen || !brauchbar || alter >= (FRISCH[ereignis] ?? 0)) return 'laden';

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { sonnenstand, sonnenbahn, freieStunden, anteilFrei, anteilAm, sonneAngleichen, tempAngleichen, VON, BIS, SCHRITT, STUETZEN } from '../scripts/sonne.mjs';
+import { sonnenstand, sonnenbahn, freieStunden, anteilFrei, anteilAm, sonneAngleichen, tempAngleichen, VON, BIS, SCHRITT, STUETZEN } from '../public/sonne.js';
 
 const N = (BIS - VON) / SCHRITT + 1, nah = (a, b, tol) => assert.ok(Math.abs(a - b) <= tol, `${a} statt ${b}`);
 

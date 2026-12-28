@@ -38,10 +38,14 @@ select { border: 1px solid var(--linie); border-radius: 8px; background: var(--f
 #start .breit { width: 100%; }
 #start .zeile { align-items: center; }
 #start .ab { min-width: 0; }
-#startfeld { flex: 1; min-width: 0; font: inherit; border: 1px solid var(--linie); border-radius: 8px; padding: 6px 10px; min-height: 38px; }
+#suchfeld { width: 100%; }
+#startfeld { flex: 1; min-width: 0; }
+#startfeld, #suchfeld { font: inherit; color: inherit; border: 1px solid var(--linie); border-radius: 8px; padding: 6px 10px; min-height: 38px; }
 .link { border: 0; background: none; padding: 4px; color: #1b64be; text-decoration: underline; }
 .treffer { display: grid; gap: 4px; margin-top: 6px; }
-.treffer button { text-align: left; }
+.treffer:empty { display: none; }
+.treffer button { text-align: left; border: 1px solid var(--linie); background: var(--flaeche); border-radius: 8px; padding: 7px 11px; min-height: 38px; }
+.treffer button:hover { background: var(--akzent-hell); }
 .treffer span { color: var(--tinte-2); font-size: 13px; margin-left: 6px; }
 
 main { flex: 1; overflow-y: auto; padding: 14px 20px 28px; }

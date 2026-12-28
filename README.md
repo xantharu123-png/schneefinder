@@ -29,8 +29,9 @@ Beim ersten Start lädt die App rund fünf Minuten Daten, danach alle acht Stund
 | `scripts/orte-liste.txt` | Liste der Orte. Zeile ergänzen, dann `npm run orte`, `npm run fahrt`, `npm run sonne` und `npm run wetter` |
 | `scripts/wetter-laden.mjs` | holt die Prognosen der sieben Wetterdienste |
 | `scripts/messwerte-laden.mjs` | holt gemessene Schneehöhen aus neun Messnetzen |
-| `scripts/schneehoehe.mjs` | schätzt die Schneehöhe je Ort aus den Stationen und schreibt sie sieben Tage fort |
-| `scripts/sonne.mjs` | gleicht Sonne und Temperatur an Messwerte an |
+| `public/ortswerte.js` | macht aus den Prognosen die Werte der App, für alle Orte und für einen gesuchten Ort |
+| `public/schneehoehe.js` | schätzt die Schneehöhe je Ort aus den Stationen und schreibt sie sieben Tage fort |
+| `public/sonne.js`, `public/gelaende.js` | gleichen Sonne und Temperatur an Messwerte an, rechnen den Schatten der Berge |
 | `scripts/sonne-bauen.mjs`, `daten/schatten.json` | Schatten der Berge je Ort und Kartenfeld; nach Änderungen an Orten oder Raster `npm run sonne` (rund 6 Minuten) |
 | `public/fahrzeit.js` | Fahrzeiten ab dem Startort, im Winter ohne gesperrte Pässe, rechnet im Browser |
 | `scripts/fahrt-bauen.mjs` | Grundlage dafür; nach Änderungen an Orten, Parkorten oder Pässen `npm run fahrt` |
@@ -50,7 +51,9 @@ Beim ersten Start lädt die App rund fünf Minuten Daten, danach alle acht Stund
   Nachbarn geschätzt. Fehler typischerweise 9 cm, bei jeder zehnten Station über 27 cm. Ein einzelner Tag.
 - **Unsicher** heisst: Nach der Streuung der Nachbarstationen können 8 cm Schnee liegen oder auch nicht. Im
   selben Test stimmte «mindestens 8 cm: ja oder nein» ohne Kennzeichnung bei 99 %, mit Kennzeichnung bei 55 %.
-- **Ohne Station in der Gegend** (Jura, Vogesen, Teile Italiens) bleibt der gerechnete Wert der Wetterdienste.
+- **Ohne Station in der Gegend** (unteres Wallis, Jura, Vogesen, Teile Italiens) zählt für heute der zweitniedrigste Wert der
+  Dienste, danach Neuschnee dazu und Tauen weg wie überall. Test vom 28.12.2026: «mindestens 8 cm: ja oder nein» stimmte unter
+  1000 m bei 94 von 96 Stationen, von 1000 bis 2000 m nur bei 62 von 84 (Fehler dort im Mittel 30 cm). Diese Orte sind meist als unsicher gekennzeichnet.
 - **Die nächsten Tage:** Neuschnee und Tauen sind mit 130 Stationen vom 14. bis 28.12.2026 geeicht (Fehler nach
   fünf bis sieben Tagen im Mittel 7 cm). Das schnellere Tauen von März bis Oktober ist eine Annahme.
 - **Sonne:** Die Prognosen kennen den Schatten der Berge nicht und zählen halb bewölkte Stunden voll. Beides ist
@@ -67,6 +70,7 @@ Beim ersten Start lädt die App rund fünf Minuten Daten, danach alle acht Stund
 
 Schneemessungen: SLF, GeoSphere Austria, Lawinenwarndienst Tirol, Wetterdienst Südtirol, Meteotrentino,
 ARPA Lombardia, Météo-France, DWD. Fahrzeiten: OSRM und Valhalla (FOSSGIS), Daten © OpenStreetMap (ODbL).
+Bei der Ortssuche gehen Suchtext und Koordinaten an Open-Meteo.
 Der gewählte Startort geht zur Berechnung an diese Routendienste und wird sonst nur auf dem eigenen Gerät gespeichert.
 Abgleich von Sonne und Temperatur: MeteoSchweiz, GeoSphere Austria, Météo-France. Höhendaten: Terrain Tiles auf AWS (Mapzen/Tilezen,
 unter anderem SRTM und EU-DEM, mit Daten von Copernicus).

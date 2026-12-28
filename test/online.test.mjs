@@ -17,8 +17,9 @@ test('Code-Änderung behält frische Daten, ohne passende Daten wird geladen', (
 });
 test('Online-Daten passen nur zu denselben Orten', () => {
   const orte = [{ id: 0, name: 'Arosa', land: 'CH', hoehe: 1775, lat: 46.8, lon: 9.7 }], raster = { punkte: [[0, 0]] };
-  assert.equal(passt({ orte: [{ ...orte[0], w: {} }], raster }, orte, raster), true);
-  assert.equal(passt({ orte: [{ ...orte[0], hoehe: 1800 }], raster }, orte, raster), false);
+  assert.equal(passt({ orte: [{ ...orte[0], w: {} }], raster, messungen: [] }, orte, raster), true);
+  assert.equal(passt({ orte: [{ ...orte[0], w: {} }], raster }, orte, raster), false);
+  assert.equal(passt({ orte: [{ ...orte[0], hoehe: 1800 }], raster, messungen: [] }, orte, raster), false);
   assert.equal(passt(null, orte, raster), false);
 });
 test('Alle Dateien für den Offline-Betrieb und das Handy-Symbol sind da', async () => {

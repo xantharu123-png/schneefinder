@@ -4,27 +4,11 @@ import { readFile, writeFile, rename } from 'node:fs/promises';
 import { setDefaultAutoSelectFamilyAttemptTimeout } from 'node:net';
 import { pathToFileURL } from 'node:url';
 import { messwerteLaden } from './messwerte-laden.mjs';
-import { startwert, fortschreiben } from './schneehoehe.mjs';
-import { freieStunden, anteilAm, sonneAngleichen, tempAngleichen } from './sonne.mjs';
+import { startwert } from '../public/schneehoehe.js';
+import { anteilAm } from '../public/sonne.js';
+import { DIENSTE, GROESSEN, wetterUrl, werteJeDienst, ortFertig } from '../public/ortswerte.js';
 
-export const DIENSTE = [
-  { id: 'ecmwf_ifs', name: 'ECMWF', land: 'Europa' },
-  { id: 'icon_seamless', name: 'DWD', land: 'Deutschland' },
-  { id: 'meteoswiss_icon_seamless', name: 'MeteoSchweiz', land: 'Schweiz' },
-  { id: 'meteofrance_seamless', name: 'Météo-France', land: 'Frankreich' },
-  { id: 'ukmo_seamless', name: 'Met Office', land: 'Grossbritannien' },
-  { id: 'gfs_seamless', name: 'NOAA', land: 'USA' },
-  { id: 'gem_seamless', name: 'ECCC', land: 'Kanada' },
-];
 const RASTER_DIENSTE = ['ecmwf_ifs', 'icon_seamless'];
-// Name in der App -> [Name bei Open-Meteo, Umrechnung]
-const GROESSEN = {
-  schnee: ['snowfall_sum', v => +v.toFixed(1)],            // cm Neuschnee
-  regen: ['rain_sum', v => +v.toFixed(1)],                 // mm
-  sonne: ['sunshine_duration', v => +(v / 3600).toFixed(1)], // Stunden
-  temp: ['temperature_2m_max', v => +v.toFixed(1)],        // °C
-  decke: ['snow_depth_mean', v => Math.round(v * 100)],    // cm Schnee am Boden laut Modell, nur Ersatz ohne Messwerte
-};
 const TAGE = 7;
 
 // Gratis erlaubt sind 600 Abrufe pro Minute; ein Ort zählt je 10 Werte als ein Abruf.
@@ -46,12 +30,7 @@ async function platzFuer(gewicht) {
 
 async function abfrage(punkte, dienste) {
   const gewicht = punkte.length * Math.max(1, (dienste.length * Object.keys(GROESSEN).length) / 10);
-  const url = 'https://api.open-meteo.com/v1/forecast?' + new URLSearchParams({
-    latitude: punkte.map(p => p.lat.toFixed(4)).join(), longitude: punkte.map(p => p.lon.toFixed(4)).join(),
-    elevation: punkte.map(p => p.hoehe ?? 'nan').join(),
-    daily: Object.values(GROESSEN).map(g => g[0]).join(), models: dienste.join(),
-    forecast_days: TAGE, timezone: 'Europe/Zurich',
-  });
+  const url = wetterUrl(punkte, dienste, { forecast_days: TAGE });
   for (let versuch = 1; ; versuch++) {
     await platzFuer(gewicht);
     while (offen >= GLEICHZEITIG && !abbruch) await new Promise(r => setTimeout(r, 100));
@@ -70,10 +49,6 @@ async function abfrage(punkte, dienste) {
 }
 
 const stuecke = (liste, n) => Array.from({ length: Math.ceil(liste.length / n) }, (_, i) => liste.slice(i * n, (i + 1) * n));
-const reihe = (tag, groesse, dienst) => {
-  const [feld, um] = GROESSEN[groesse], werte = tag[`${feld}_${dienst}`];
-  return werte?.some(v => v != null) ? werte.map(v => (v == null ? null : um(v))) : null;
-};
 
 export async function wetterLaden(melde = () => {}) {
   abbruch = null;
@@ -91,29 +66,17 @@ export async function wetterLaden(melde = () => {}) {
   const ortTage = ortRoh.flat().map(r => r.daily), rasterTage = rasterRoh.flat().map(r => r.daily);
   if (ortTage.length !== orte.length || rasterTage.length !== punkte.length) throw new Error('Antwort unvollständig');
 
-  const monat = new Date().getMonth() + 1;
-  // Werte je Dienst; Schnee am Boden startet bei der Messung und wird mit jedem Dienst fortgeschrieben.
-  // Sonne und Temperatur werden erst danach an Messwerte angeglichen: Das Tauen ist mit den rohen Temperaturen geeicht.
-  const eins = (x, f) => (x == null ? null : +f(x).toFixed(1));
-  const werte = (tag, dienste, mess, punkt, anteile) => {
-    const w = Object.fromEntries(Object.keys(GROESSEN).map(g => [g, dienste.map(d => reihe(tag, g, d))]));
-    if (mess) w.decke = dienste.map((_, i) => (w.schnee[i] && w.temp[i] ? fortschreiben(mess.cm, { schnee: w.schnee[i], regen: w.regen[i] ?? [], temp: w.temp[i] }, monat) : null));
-    const frei = tag.time.map(t => freieStunden(t, punkt.lat, punkt.lon)), anteil = tag.time.map(t => anteilAm(t, anteile));
-    w.sonne = w.sonne.map(r => r && r.map((v, t) => eins(v, x => sonneAngleichen(x, frei[t], anteil[t]))));
-    w.temp = w.temp.map(r => r && r.map((v, t) => eins(v, x => tempAngleichen(x, punkt.hoehe, tag.time[t]))));
-    return w;
-  };
   const mittel = reihen => Array.from({ length: TAGE }, (_, t) => {
     const v = reihen.filter(Boolean).map(r => r[t]).filter(x => x != null);
     return v.length ? +(v.reduce((a, b) => a + b, 0) / v.length).toFixed(1) : null;
   });
   const rasterHoehe = rasterRoh.flat().map(r => r.elevation);
-  const rasterWerte = rasterTage.map((tag, i) => { const p = { ...punkte[i], hoehe: rasterHoehe[i] }; return werte(tag, RASTER_DIENSTE, startwert(p, stationen), p, schatten.raster[i]); });
-  // Höchstens mögliche Sonnenstunden, nur wo die Berge spürbar Schatten werfen
-  const sonneMax = (o, tage) => { const a = tage.map(t => anteilAm(t, schatten.orte[o.id])); return Math.min(...a) < 0.9 ? tage.map((t, i) => +(freieStunden(t, o.lat, o.lon) * a[i]).toFixed(1)) : undefined; };
+  const anteile = (tage, a) => tage.map(t => anteilAm(t, a));
+  const rasterWerte = rasterTage.map((tag, i) => { const p = { ...punkte[i], hoehe: rasterHoehe[i] }; return werteJeDienst(tag, RASTER_DIENSTE, startwert(p, stationen)?.cm, p, anteile(tag.time, schatten.raster[i])); });
   const daten = {
     stand: new Date().toISOString(), tage: ortTage[0].time, dienste: DIENSTE, messnetze: uebersicht, stationen: stationen.length,
-    orte: orte.map((o, i) => { const mess = startwert(o, stationen); return { ...o, mess, sonneMax: sonneMax(o, ortTage[i].time), w: werte(ortTage[i], DIENSTE.map(d => d.id), mess, o, schatten.orte[o.id]) }; }),
+    messungen: stationen.map(({ name, quelle, lat, lon, hoehe, cm, zeit }) => ({ name, quelle, lat, lon, hoehe, cm, zeit })), // für gesuchte Orte
+    orte: orte.map((o, i) => ortFertig(o, ortTage[i], stationen, anteile(ortTage[i].time, schatten.orte[o.id]))),
     raster: { ...raster, w: Object.fromEntries(Object.keys(GROESSEN).map(g => [g, rasterWerte.map(w => mittel(w[g]))])) },
   };
   const ziel = new URL('../public/data/wetter.json', import.meta.url), neu = new URL('../public/data/wetter.neu.json', import.meta.url);

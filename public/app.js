@@ -1,6 +1,7 @@
 import * as maplibregl from './vendor/maplibre/maplibre-gl.mjs';
-import { rangliste, kennzahlen, jeDienst, einigkeit, wochenende } from './auswertung.js';
+import { rangliste, kennzahlen, jeDienst, einigkeit, wochenende, entfernung } from './auswertung.js';
 import { fahrzeiten } from './fahrzeit.js';
+import { ortLaden } from './ortswerte.js';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -24,8 +25,10 @@ const farbe = (ansicht, wert) => {
 const dunkel = hex => { const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)); return r * 0.299 + g * 0.587 + b * 0.114 < 140; };
 
 // ---------- Zustand ----------
-const zustand = { ansicht: 'kinder', tage: [], laender: new Set(['CH', 'AT', 'DE', 'IT', 'FR']), art: 'alle', ort: null, anzahl: 15, start: null, fahrt: null, hinweise: {}, maxFahrt: null };
+const zustand = { ansicht: 'kinder', tage: [], laender: new Set(['CH', 'AT', 'DE', 'IT', 'FR']), art: 'alle', ort: null, anzahl: 15, start: null, fahrt: null, hinweise: {}, maxFahrt: null, gesucht: null, wartet: null };
 let daten, liste = [], karte, grenzen;
+const GESUCHT = 100_000; // Nummer des gesuchten Orts, der nicht zu den Orten der App gehört
+const ortVon = id => (id === GESUCHT ? zustand.gesucht : daten.orte[id]);
 
 // ---------- Texte ----------
 const datum = (t, o) => new Date(`${t}T12:00:00`).toLocaleDateString('de-CH', o);
@@ -82,6 +85,14 @@ function startZeichnen() {
   }
 }
 
+// Ortsverzeichnis von Open-Meteo; die Länder der App zuerst, Nachbarländer danach
+const NACHBARN = ['LU', 'BE', 'NL', 'SI', 'CZ'];
+async function verzeichnis(text, arten) {
+  const r = await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(text)}&count=20&language=de`)).json();
+  return (r.results ?? []).filter(t => arten.test(t.feature_code) && ['CH', 'LI', 'AT', 'DE', 'IT', 'FR', ...NACHBARN].includes(t.country_code))
+    .sort((a, b) => NACHBARN.includes(a.country_code) - NACHBARN.includes(b.country_code));
+}
+
 let vorschlaege = [], sucheNr = 0;
 async function startVorschlaege(e) {
   const text = e.target.value.trim(), nr = ++sucheNr;
@@ -90,9 +101,7 @@ async function startVorschlaege(e) {
   if (text.length < 2) { $('#treffer').innerHTML = ''; return; }
   let meldung = 'Kein Ort gefunden.';
   try {
-    const r = await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(text)}&count=20&language=de`)).json();
-    vorschlaege = (r.results ?? []).filter(t => /^PPL/.test(t.feature_code) && ['CH', 'LI', 'AT', 'DE', 'IT', 'FR', 'LU', 'BE', 'NL', 'SI', 'CZ'].includes(t.country_code))
-      .sort((a, b) => ['LU', 'BE', 'NL', 'SI', 'CZ'].includes(a.country_code) - ['LU', 'BE', 'NL', 'SI', 'CZ'].includes(b.country_code)).slice(0, 5);
+    vorschlaege = (await verzeichnis(text, /^PPL/)).slice(0, 5);
   } catch { vorschlaege = []; meldung = 'Die Ortssuche ist nicht erreichbar. Versuche es später nochmals.'; }
   if (nr !== sucheNr || !$('#treffer')) return;
   $('#treffer').innerHTML = vorschlaege.map((t, i) => `<button data-treffer="${i}">${esc(t.name)}<span>${esc([t.postcodes?.[0], t.admin1, t.country_code].filter(Boolean).join(', '))}</span></button>`).join('') || `<p class="leise">${meldung}</p>`;
@@ -128,6 +137,49 @@ const fahrtSatz = o => {
   return `<p class="herkunft"><strong>Rund ${dauer(m)} Fahrt</strong> ab ${esc(zustand.start.name)}${h.parkort ? ` bis ${esc(h.parkort)}, dann ${esc(h.weiter)} (autofreier Ort)` : ''}, ohne Stau und Pausen.${h.pass ? (h.ohneUmweg ? ` Die Route führt über einen Pass, der um diese Jahreszeit üblicherweise gesperrt ist (${esc(h.pass)}). Rechne mit mehr Zeit.` : ` Der Umweg im Winter ist eingerechnet, weil dieser Pass üblicherweise gesperrt ist: ${esc(h.pass)}.`) : ''}${h.verlad ? ` Mit ${esc(h.verlad.join(' und '))}, Wartezeit kommt dazu.` : ''}</p>`;
 };
 
+// ---------- Ortssuche: Orte der App und jeder andere Ort ----------
+let gefunden = [], ortsNr = 0, ladeNr = 0;
+// ohne Akzente, Punkte und Bindestriche, damit «st moritz» auch «St. Moritz» findet
+const schlicht = t => t.normalize('NFD').replace(/[\u0300-\u036f.]/g, '').toLowerCase().replaceAll('-', ' ').replace(/\bsankt\b/g, 'st').trim();
+async function ortSuchen() {
+  const text = $('#suchfeld').value.trim(), nr = ++ortsNr, zeigen = html => { if (nr === ortsNr) $('#gefunden').innerHTML = html; };
+  if (text.length < 2) { gefunden = []; return zeigen(''); }
+  await new Promise(r => setTimeout(r, 300)); // erst suchen, wenn das Tippen pausiert
+  if (nr !== ortsNr) return;
+  const q = schlicht(text), eigene = daten.orte.filter(o => schlicht(o.name).split(/\s+/).some((_, i, w) => w.slice(i).join(' ').startsWith(q)))
+    .sort((a, b) => schlicht(b.name).startsWith(q) - schlicht(a.name).startsWith(q)).slice(0, 4);
+  let andere = [], meldung = 'Kein Ort gefunden. Prüfe die Schreibweise.';
+  try {
+    andere = (await verzeichnis(text.replace(/^st\.?\s+/i, 'St. '), /^(PPL|MT|PK|PASS|LK|ISL)/)).map(t => ({ name: t.name, land: t.country_code, region: t.admin1 ?? t.country ?? '', lat: t.latitude, lon: t.longitude, hoehe: t.elevation }))
+      .filter((t, i, l) => ![...eigene, ...l.slice(0, i)].some(o => schlicht(o.name) === schlicht(t.name) && entfernung(o, t) < 5));
+  } catch { meldung = 'Die Ortssuche ist nicht erreichbar. Prüfe die Verbindung.'; }
+  if (nr !== ortsNr) return;
+  gefunden = [...eigene, ...andere].slice(0, 7);
+  zeigen(gefunden.map((o, i) => `<button data-gefunden="${i}">${esc(o.name)} <span>${esc([o.region, o.land].filter(Boolean).join(', '))}${o.hoehe != null ? ` · ${Math.round(o.hoehe)} m` : ''}</span></button>`).join('') || `<p class="leise">${meldung}</p>`);
+}
+function sucheLeeren() { ortsNr++; gefunden = []; $('#suchfeld').value = ''; $('#gefunden').innerHTML = ''; }
+function gefundenOeffnen(o) {
+  sucheLeeren(); $('#suchfeld').blur();
+  if (o.id != null && o.id !== GESUCHT) return ortOeffnen(o.id, true);
+  gesuchtLaden(o);
+}
+async function gesuchtLaden(ort) {
+  const nr = ++ladeNr;
+  Object.assign(zustand, { ort: null, wartet: { ort } });
+  zeichnen(); nachOben();
+  try {
+    const o = await ortLaden({ ...ort, id: GESUCHT, art: 'gesucht' }, daten.tage, daten.messungen ?? []);
+    if (nr !== ladeNr) return;
+    zustand.gesucht = o;
+    ortOeffnen(GESUCHT, true);
+  } catch (e) { if (nr === ladeNr) { zustand.wartet = { ort, fehler: ['TypeError', 'TimeoutError'].includes(e.name) ? 'keine Verbindung zum Wetterdienst' : e.message }; zeichnen(); } }
+}
+function wartenZeichnen() {
+  const { ort, fehler } = zustand.wartet;
+  $('#inhalt').innerHTML = `<button class="zurueck">← Zur Liste</button><h2>${esc(ort.name)}</h2>${fehler
+    ? `<p>Das Wetter für diesen Ort konnte nicht geholt werden (${esc(fehler)}).</p><button class="mehr" data-nochmals="1">Nochmals versuchen</button>` : '<p class="leise" role="status">Das Wetter wird geholt …</p>'}`;
+}
+
 // ---------- Steuerung ----------
 function steuerungZeichnen() {
   $('#ansichten').innerHTML = Object.entries(ANSICHTEN).map(([id, a]) => `<button data-ansicht="${id}" aria-pressed="${id === zustand.ansicht}">${a.knopf}</button>`).join('');
@@ -145,6 +197,8 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b || !daten) return;
   const d = b.dataset;
+  if (d.gefunden) return gefundenOeffnen(gefunden[d.gefunden]);
+  if (d.nochmals) return gesuchtLaden(zustand.wartet.ort);
   if (d.start) { startSuche = d.start === 'suchen'; return startZeichnen(); }
   if (d.treffer) { const t = vorschlaege[d.treffer]; startSetzen({ name: t.name, lat: t.latitude, lon: t.longitude }); return zeichnen(); }
   if (d.ansicht) Object.assign(zustand, { ansicht: d.ansicht, anzahl: 15 });
@@ -155,11 +209,13 @@ document.addEventListener('click', e => {
     else if (!zustand.laender.delete(d.land)) zustand.laender.add(d.land);
     if (!zustand.laender.size) zustand.laender = new Set(['CH', 'AT', 'DE', 'IT', 'FR']);
   } else if (d.ort) return ortOeffnen(Number(d.ort), true);
-  else if (b.classList.contains('zurueck')) { zustand.ort = null; return zeichnen(); }
+  else if (b.classList.contains('zurueck')) { ladeNr++; Object.assign(zustand, { ort: null, wartet: null }); return zeichnen(); }
   else if (b.classList.contains('mehr')) zustand.anzahl += 25;
   else return;
   zeichnen();
 });
+$('#suchfeld').addEventListener('input', ortSuchen);
+$('#suchfeld').addEventListener('keydown', e => { if (e.key === 'Escape') sucheLeeren(); else if (e.key === 'Enter' && gefunden[0]) gefundenOeffnen(gefunden[0]); });
 $('#art').addEventListener('change', e => { zustand.art = e.target.value; zeichnen(); });
 
 // ---------- Liste und Ortsansicht ----------
@@ -182,19 +238,21 @@ function listeZeichnen() {
       <p>Die farbige Fläche gilt für die mittlere Höhe einer Gegend, die Punkte gelten für den Ort selbst. Im Tal kann es darum regnen, obwohl die Fläche Schnee zeigt.</p>
       <p>Schnee am Boden startet bei der heutigen Messung: ${daten.stationen} Stationen aus neun Messnetzen. Liegt keine Station im Ort, wird aus den Stationen der Gegend und der Höhenlage geschätzt. Danach rechnet die App mit jedem Wetterdienst Neuschnee dazu und Tauen weg.</p>
       <p>Sonne und Temperatur sind an 123 Messstationen angeglichen: Die App zieht den Schatten der Berge ab. Und sie rechnet ein, dass die Dienste die Sonne meist überschätzen und in der Höhe zu kalt liegen. Enge Täler können an klaren Wintertagen trotzdem kälter sein.</p>
+      <p>Einen gesuchten Ort, der nicht zu den ${daten.orte.length} Orten gehört, rechnet die App nach denselben Regeln. Suchtext und Koordinaten gehen dafür an Open-Meteo.</p>
       <p>«Unsicher» heisst: Je nach Nachbarstation könnte genug Schnee liegen oder auch nicht. Prüfe dann vor der Fahrt eine Webcam.</p>${ausfaelle()}
       <p>Messwerte: SLF, GeoSphere Austria, Lawinenwarndienst Tirol, Wetterdienst Südtirol, Meteotrentino, ARPA Lombardia, Météo-France, DWD. Abgleich von Sonne und Temperatur: MeteoSchweiz, GeoSphere Austria, Météo-France. Höhendaten: Terrain Tiles (Mapzen).</p>
       <p>Fahrzeiten: OSRM und Valhalla (FOSSGIS), Daten © OpenStreetMap (ODbL). Ob ein Pass gerade offen ist, weiss die App nicht: Von November bis Mai meidet sie 57 Pässe, die dann üblicherweise gesperrt sind.</p></details>`;
 }
 
 function sonnenSatz(o) {
+  if (o.ohneSchatten) return '<p class="herkunft">Der Schatten der Berge konnte nicht berechnet werden. Die Sonnenstunden sind darum eher zu hoch.</p>';
   if (!o.sonneMax) return '';
   const h = Math.round(zustand.tage.reduce((s, t) => s + o.sonneMax[t], 0) / zustand.tage.length);
   return `<p class="herkunft">Schatten der Berge: Im Ort ${h <= 1 ? 'ist höchstens rund eine Stunde' : `sind höchstens rund ${h} Stunden`} Sonne am Tag möglich, weiter oben oft mehr.</p>`;
 }
 
 function ortZeichnen() {
-  const o = daten.orte[zustand.ort], k = kennzahlen(o, zustand.tage), alle = daten.tage.map((_, i) => kennzahlen(o, [i]));
+  const o = ortVon(zustand.ort), k = kennzahlen(o, zustand.tage), alle = daten.tage.map((_, i) => kennzahlen(o, [i]));
   const spanne = (g, f) => (k.spanne[g] ? `<small>je nach Dienst ${f(k.spanne[g][0])} bis ${f(k.spanne[g][1])}</small>` : '');
   const fakt = (name, wert, zusatz) => `<div><dt>${name}</dt><dd>${wert}${zusatz}</dd></div>`;
   const zelle = v => `<td>${v}</td>`;
@@ -210,19 +268,22 @@ function ortZeichnen() {
     ${fakt(`Sonne${proTag()}`, std(k.sonne), spanne('sonne', menge))}${fakt('Höchstwert', grad(k.temp), spanne('temp', zahl))}${fakt('Für Kinder', `${k.punkte}`, '<small>von 100 Punkten</small>')}</dl>
     ${stimmen(k, zustand.ansicht)}${k.vielSchnee ? `<p class="hinweis">Starker Schneefall: Strassenlage prüfen</p>` : ''}
     <p class="herkunft${k.unsicher ? ' hinweis' : ''}">${herkunft(o, k)}</p>
-    ${sonnenSatz(o)}${fahrtSatz(o)}
+    ${sonnenSatz(o)}${o.id === GESUCHT ? '' : fahrtSatz(o)}
     <h3>Was sagt welcher Dienst?</h3><div class="tabelle"><table><thead><tr><th>Dienst</th>${kopf}</tr></thead><tbody>${dienste}
     <tr class="gesamt"><td>App-Wert</td>${zelle(menge(k.schnee))}${zelle(zahl(k.decke))}${zelle(menge(k.regen))}${zelle(menge(k.sonne))}${zelle(grad(k.temp))}</tr></tbody></table></div>
     <h3>Die ganze Woche</h3><div class="tabelle"><table><thead><tr><th>Tag</th>${kopf}</tr></thead><tbody>${alle.map((x, i) => `<tr class="${zustand.tage.includes(i) ? 'gewaehlt' : ''}"><td>${datum(daten.tage[i], { weekday: 'short', day: 'numeric', month: 'short' })}</td>${zelle(menge(x.schnee))}${zelle(zahl(x.decke))}${zelle(menge(x.regen))}${zelle(menge(x.sonne))}${zelle(grad(x.temp))}</tr>`).join('')}</tbody></table></div>
     <p><a href="https://www.google.com/maps/dir/?api=1&destination=${o.lat},${o.lon}" target="_blank" rel="noopener">Route in Google Maps öffnen</a></p>`;
 }
 
-function ortOeffnen(id, hinfliegen) {
-  zustand.ort = id;
-  zeichnen();
+function nachOben() {
   $('#inhalt').scrollTop = 0;
   if (matchMedia('(max-width: 820px)').matches) $('#inhalt').scrollIntoView();
-  const o = daten.orte[id];
+}
+function ortOeffnen(id, hinfliegen) {
+  ladeNr++; // eine noch laufende Abfrage für einen gesuchten Ort verwerfen
+  Object.assign(zustand, { ort: id, wartet: null });
+  zeichnen(); nachOben();
+  const o = ortVon(id);
   if (hinfliegen && karte) karte.easeTo({ center: [o.lon, o.lat], zoom: Math.max(karte.getZoom(), 7.5) });
 }
 
@@ -277,10 +338,11 @@ function flaecheMalen() {
 
 function punkteBauen() {
   const a = zustand.ansicht;
-  return { type: 'FeatureCollection', features: liste.map(({ ort, k }, i) => {
+  const eintraege = zustand.ort === GESUCHT ? [...liste, { ort: zustand.gesucht, k: kennzahlen(zustand.gesucht, zustand.tage) }] : liste;
+  return { type: 'FeatureCollection', features: eintraege.map(({ ort, k }, i) => {
     const f = farbe(a, rohwert(k, a)) ?? LEER;
     return { type: 'Feature', id: ort.id, geometry: { type: 'Point', coordinates: [ort.lon, ort.lat] },
-      properties: { id: ort.id, farbe: f, rang: i < 10 ? String(i + 1) : '', schrift: dunkel(f) ? '#ffffff' : '#14263a', gewaehlt: ort.id === zustand.ort, unsicher: k.unsicher && ['kinder', 'decke'].includes(a), ordnung: -i } };
+      properties: { id: ort.id, farbe: f, rang: i < 10 && ort.id !== GESUCHT ? String(i + 1) : '', schrift: dunkel(f) ? '#ffffff' : '#14263a', gewaehlt: ort.id === zustand.ort, unsicher: k.unsicher && ['kinder', 'decke'].includes(a), ordnung: ort.id === zustand.ort ? 1 : -i } };
   }) };
 }
 
@@ -324,7 +386,7 @@ async function karteStarten() {
     const f = nahe(e.point);
     karte.getCanvas().style.cursor = f ? 'pointer' : '';
     if (!f) return hinweis.remove();
-    const o = daten.orte[f.properties.id], k = kennzahlen(o, zustand.tage), a = zustand.ansicht;
+    const o = ortVon(f.properties.id), k = kennzahlen(o, zustand.tage), a = zustand.ansicht;
     hinweis.setLngLat([o.lon, o.lat]).setHTML(`<strong>${esc(o.name)}, ${o.hoehe} m</strong>${ANSICHTEN[a].knopf}: ${hauptwert(k, a)}<br>${nebenwerte(k, a)}`).addTo(karte);
   });
   karte.getCanvas().addEventListener('mouseleave', () => hinweis.remove());
@@ -338,7 +400,7 @@ function zeichnen() {
   liste = rangliste(daten.orte, zustand.ansicht, zustand.tage, zustand);
   steuerungZeichnen();
   legendeZeichnen();
-  zustand.ort == null ? listeZeichnen() : ortZeichnen();
+  zustand.wartet ? wartenZeichnen() : zustand.ort == null ? listeZeichnen() : ortZeichnen();
   karteAktualisieren();
 }
 
@@ -358,7 +420,10 @@ const standText = () => {
 async function neueDatenZeigen() {
   const vorher = daten?.stand;
   if (!await datenLaden()) return false;
-  if (daten.stand !== vorher) { zeichnen(); if (!karte) karteStarten().catch(kartenfehler); }
+  if (daten.stand !== vorher) {
+    if (zustand.ort === GESUCHT) gesuchtLaden(zustand.gesucht); else zeichnen();
+    if (!karte) karteStarten().catch(kartenfehler);
+  }
   $('#stand').textContent = standText();
   return true;
 }

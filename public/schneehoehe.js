@@ -1,6 +1,6 @@
 // Schätzt die heutige Schneehöhe eines Ortes aus den Messstationen ringsum und schreibt sie in die Zukunft fort.
 // Geprüft am 28.12.2026: jede Station einmal weggelassen und aus den Nachbarn geschätzt (siehe README).
-import { entfernung } from '../public/auswertung.js';
+import { entfernung } from './auswertung.js';
 
 const REICHWEITE = 30, HOEHENFENSTER = 300; // km und m: so schnell verliert eine Station an Gewicht
 const VOR_ORT = { km: 4, m: 150 };          // so nah gilt ein Ort als gemessen

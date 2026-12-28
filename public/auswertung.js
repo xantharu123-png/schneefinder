@@ -16,11 +16,12 @@ export function vorsichtig(v) {
   return s.length ? s[Math.min(1, s.length - 1)] : null;
 }
 
-// Ist offen, ob Schnee zum Spielen liegt? mess kommt aus scripts/schneehoehe.mjs, null heisst: nur Modellwerte.
+// Ist offen, ob Schnee zum Spielen liegt? mess kommt aus schneehoehe.js, null heisst: nur Modellwerte.
 // Geprüft: ohne Kennzeichnung stimmt «Schnee ja oder nein» an 99 % der Stationen, mit nur an 55 %.
 export const SPIELSCHNEE = 8; // cm
-export function schneeUnsicher(cm, mess, spanne) {
-  if (!mess) return Boolean(spanne) && spanne[1] >= SPIELSCHNEE && spanne[0] < 3 * SPIELSCHNEE;
+// modell: heutige Schneehöhe laut den Diensten (cm = Startwert, von, bis). Was seither dazukam, gilt für alle gleich.
+export function schneeUnsicher(cm, mess, modell) {
+  if (!mess) return Boolean(modell) && modell.bis + cm - modell.cm >= SPIELSCHNEE && modell.von + cm - modell.cm < 3 * SPIELSCHNEE;
   return !mess.vorOrt && cm - mess.streuung < SPIELSCHNEE && cm + mess.streuung > SPIELSCHNEE;
 }
 
@@ -40,11 +41,11 @@ export function kennzahlen(ort, tage) {
   const k = { tage: tage.length };
   for (const g of ['schnee', 'regen', 'sonne', 'temp', 'decke']) {
     const je = jeDienst(ort, g, tage), v = vorhanden(je);
-    k[g] = g === 'decke' && !ort.mess ? vorsichtig(je) : median(je);
+    k[g] = median(je);
     k.je = { ...k.je, [g]: je };
     k.spanne = { ...k.spanne, [g]: v.length ? [Math.min(...v), Math.max(...v)] : null };
   }
-  k.unsicher = schneeUnsicher(k.decke ?? 0, ort.mess, k.spanne.decke);
+  k.unsicher = schneeUnsicher(k.decke ?? 0, ort.mess, ort.modell);
   // Für die Punkte zählt eine geschätzte Schneehöhe vorsichtig: halbe Streuung abgezogen.
   const sicher = Math.max(0, (k.decke ?? 0) - (ort.mess && !ort.mess.vorOrt ? ort.mess.streuung / 2 : 0));
   // Jeder Dienst bewertet den Ort einzeln, dann zählt der Durchschnitt: Uneinigkeit kostet so Punkte.

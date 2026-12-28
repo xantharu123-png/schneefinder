@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { startwert, fortschreiben } from '../scripts/schneehoehe.mjs';
+import { startwert, fortschreiben } from '../public/schneehoehe.js';
 import { schneeUnsicher, kennzahlen } from '../public/auswertung.js';
 
 const station = (km, hoehe, cm) => ({ name: `S${km}`, quelle: 'Test', lat: 46.5 + km / 111.2, lon: 8, hoehe, cm, zeit: '2026-12-28T07:00:00Z' });
@@ -31,12 +31,14 @@ test('Fortschreiben: Neuschnee dazu, Tauen weg, nie unter null, Lücken bleiben 
 });
 test('Unsicher nur, wenn Spielschnee möglich, aber nicht sicher ist', () => {
   const mess = (streuung, vorOrt = false) => ({ streuung, vorOrt });
-  assert.equal(schneeUnsicher(12, mess(10), [12, 12]), true);
-  assert.equal(schneeUnsicher(12, mess(10, true), [12, 12]), false);
-  assert.equal(schneeUnsicher(60, mess(20), [60, 60]), false);
-  assert.equal(schneeUnsicher(0, mess(1), [0, 0]), false);
-  assert.equal(schneeUnsicher(5, null, [0, 30]), true);
-  assert.equal(schneeUnsicher(0, null, [0, 0]), false);
+  assert.equal(schneeUnsicher(12, mess(10)), true);
+  assert.equal(schneeUnsicher(12, mess(10, true)), false);
+  assert.equal(schneeUnsicher(60, mess(20)), false);
+  assert.equal(schneeUnsicher(0, mess(1)), false);
+  assert.equal(schneeUnsicher(5, null, { cm: 5, von: 0, bis: 30 }), true);
+  assert.equal(schneeUnsicher(0, null, { cm: 0, von: 0, bis: 0 }), false);
+  assert.equal(schneeUnsicher(10, null, { cm: 0, von: 0, bis: 0 }), true); // erst mit dem Neuschnee knapp genug
+  assert.equal(schneeUnsicher(40, null, { cm: 0, von: 0, bis: 0 }), false);
 });
 test('Geschätzter Schnee gibt weniger Kinderpunkte als gemessener', () => {
   const o = mess => kennzahlen({ mess, w: { schnee: [[0]], regen: [[0]], sonne: [[6]], temp: [[-2]], decke: [[25]] } }, [0]).punkte;
