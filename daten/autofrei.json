@@ -1,0 +1,12 @@
+{
+  "Zermatt|CH": { "ort": "Täsch", "lat": 46.0674, "lon": 7.7753, "weiter": "Zug" },
+  "Saas-Fee|CH": { "ort": "Parkhaus am Dorfeingang", "lat": 46.1097, "lon": 7.9312, "weiter": "zu Fuss oder mit dem Elektrotaxi" },
+  "Bettmeralp|CH": { "ort": "Betten Talstation", "lat": 46.3712, "lon": 8.0766, "weiter": "Seilbahn" },
+  "Riederalp|CH": { "ort": "Mörel", "lat": 46.3562, "lon": 8.0471, "weiter": "Seilbahn" },
+  "Wengen|CH": { "ort": "Lauterbrunnen", "lat": 46.5989, "lon": 7.9075, "weiter": "Zug" },
+  "Mürren|CH": { "ort": "Stechelberg", "lat": 46.5555, "lon": 7.9014, "weiter": "Seilbahn" },
+  "Braunwald|CH": { "ort": "Linthal", "lat": 46.9284, "lon": 9.0021, "weiter": "Standseilbahn" },
+  "Stoos|CH": { "ort": "Schwyz Schlattli", "lat": 46.9912, "lon": 8.6734, "weiter": "Standseilbahn" },
+  "Rigi Kaltbad|CH": { "ort": "Vitznau", "lat": 47.0098, "lon": 8.4830, "weiter": "Zahnradbahn" },
+  "Melchsee-Frutt|CH": { "ort": "Stöckalp", "lat": 46.8024, "lon": 8.2788, "weiter": "Seilbahn" }
+}

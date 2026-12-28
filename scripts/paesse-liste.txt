@@ -1,0 +1,59 @@
+# Alpen- und Pyrenäenpässe, deren Passstrasse im Winter üblicherweise gesperrt ist.
+# Name | Höhe | ungefähre Lage (Breite, Länge) | optional: Name in OpenStreetMap, falls abweichend
+Furkapass|2429|46.57,8.41
+Grimselpass|2164|46.56,8.34
+Sustenpass|2224|46.73,8.45
+Gotthardpass|2106|46.56,8.56|San Gottardo;Gotthard
+Nufenenpass|2478|46.48,8.39|Nufenen;Novena
+Oberalppass|2044|46.66,8.67|Oberalp
+Klausenpass|1948|46.87,8.85
+Pragelpass|1548|47.00,8.87
+Glaubenbielenpass|1611|46.82,8.09|Glaubenb
+Grosser St. Bernhard|2469|45.87,7.17|Grand-Saint-Bernard;Gran San Bernardo;Grosser Sankt Bernhard
+San-Bernardino-Pass|2066|46.50,9.17|San Bernardino
+Splügenpass|2114|46.51,9.33|Spluga;Splügen
+Albulapass|2312|46.58,9.84|Albula
+Flüelapass|2383|46.75,9.95|Flüela
+Umbrailpass|2501|46.54,10.43|Umbrail
+Sanetschpass|2252|46.33,7.29|Sanetsch
+Col de la Croix|1776|46.33,7.12
+Grossglockner Hochtor|2504|47.08,12.84|Hochtor
+Timmelsjoch|2474|46.90,11.10|Timmelsjoch;Rombo
+Silvretta Bielerhöhe|2037|46.92,10.09|Bielerhöhe
+Hahntennjoch|1894|47.29,10.65|Hahntenn
+Staller Sattel|2052|46.89,12.20|Staller;Stalle
+Sölkpass|1788|47.27,14.08|Sölk
+Furkajoch|1761|47.27,9.83
+Penser Joch|2211|46.82,11.44|Penser;Pennes
+Jaufenpass|2094|46.84,11.32|Jaufen;Giovo
+Stilfser Joch|2757|46.53,10.45|Stilfser;Stelvio
+Gaviapass|2621|46.34,10.49|Gavia
+Forcola di Livigno|2315|46.44,10.06|Forcola
+Mortirolo|1852|46.25,10.30|Mortirolo;Foppa
+Croce Domini|1892|45.92,10.41|Croce Domini;Crocedomini
+Passo San Marco|1992|46.05,9.62|San Marco
+Manghen|2047|46.17,11.44|Manghen
+Fedaia|2057|46.46,11.86|Fedaia
+Colle delle Finestre|2178|45.07,7.05|Finestre
+Colle dell'Agnello|2744|44.68,6.98|Agnel
+Col de la Lombarde|2350|44.20,7.15|Lombard
+Mont Cenis|2083|45.26,6.90|Mont-Cenis;Mont Cenis;Moncenisio
+Kleiner St. Bernhard|2188|45.68,6.88|Petit-Saint-Bernard;Petit Saint-Bernard;Piccolo San Bernardo
+Col de l'Iseran|2764|45.42,7.03|Iseran
+Col du Galibier|2642|45.06,6.41|Galibier
+Col de la Croix de Fer|2067|45.23,6.20|Croix de Fer;Croix-de-Fer
+Col du Glandon|1924|45.24,6.18|Glandon
+Col de la Madeleine|1993|45.43,6.38|Madeleine
+Cormet de Roselend|1967|45.69,6.69|Roselend
+Col de la Colombière|1613|45.99,6.48|Colombière
+Col de Joux Plane|1691|46.13,6.71|Joux Plane;Joux-Plane
+Col d'Izoard|2360|44.82,6.74|Izoard
+Col de la Bonette|2715|44.33,6.81|Bonette;Restefond
+Col de la Cayolle|2326|44.26,6.74|Cayolle
+Col d'Allos|2247|44.30,6.59|Allos
+Col des Champs|2087|44.18,6.71|Champs
+Col de Sarenne|1999|45.09,6.14|Sarenne
+Col du Noyer|1664|44.70,6.00|Noyer
+Col du Tourmalet|2115|42.91,0.15|Tourmalet
+Col d'Aubisque|1709|42.98,-0.34|Aubisque
+Port de Pailhères|2001|42.73,1.99|Pailhères

@@ -1,0 +1,331 @@
+# Name | Land | Art (berg, stadt, wasser) | ungefähre Höhe | optional: andere Suchnamen, mit ; getrennt | optional: Region (bei gleichnamigen Orten)
+# Ort ergänzen: Zeile hinzufügen, dann "npm run orte" und "npm run wetter" ausführen.
+Arosa|CH|berg|1775
+Davos|CH|berg|1560
+Klosters|CH|berg|1190
+Lenzerheide|CH|berg|1470|Lenzerheide;Lai;Vaz/Obervaz;Valbella
+Flims|CH|berg|1080
+Laax|CH|berg|1020
+St. Moritz|CH|berg|1820
+Pontresina|CH|berg|1800
+Zuoz|CH|berg|1710
+Maloja|CH|berg|1810
+Scuol|CH|berg|1240
+Samnaun|CH|berg|1840
+Savognin|CH|berg|1200
+Bivio|CH|berg|1770
+Splügen|CH|berg|1460
+San Bernardino|CH|berg|1610
+Disentis|CH|berg|1140
+Sedrun|CH|berg|1440
+Obersaxen|CH|berg|1280
+Vals|CH|berg|1250
+Andermatt|CH|berg|1440
+Engelberg|CH|berg|1000
+Melchsee-Frutt|CH|berg|1920
+Sörenberg|CH|berg|1160
+Stoos|CH|berg|1300
+Rigi Kaltbad|CH|berg|1440
+Einsiedeln|CH|berg|880
+Braunwald|CH|berg|1250
+Elm|CH|berg|970
+Amden|CH|berg|910
+Flumserberg|CH|berg|1390
+Wildhaus|CH|berg|1090
+Appenzell|CH|berg|780
+Urnäsch|CH|berg|830
+Grindelwald|CH|berg|1030
+Wengen|CH|berg|1270
+Mürren|CH|berg|1640
+Lauterbrunnen|CH|berg|800
+Adelboden|CH|berg|1350
+Lenk|CH|berg|1070
+Kandersteg|CH|berg|1170
+Gstaad|CH|berg|1050
+Saanenmöser|CH|berg|1270
+Zermatt|CH|berg|1610
+Saas-Fee|CH|berg|1800
+Grächen|CH|berg|1610
+Leukerbad|CH|berg|1400
+Crans-Montana|CH|berg|1500
+Verbier|CH|berg|1500
+Nendaz|CH|berg|1250|Haute-Nendaz
+Champéry|CH|berg|1050
+Zinal|CH|berg|1670
+Grimentz|CH|berg|1570
+Arolla|CH|berg|2000
+Bettmeralp|CH|berg|1950
+Riederalp|CH|berg|1920
+Oberwald|CH|berg|1370
+Villars-sur-Ollon|CH|berg|1250
+Leysin|CH|berg|1260
+Les Diablerets|CH|berg|1160
+Château-d'Oex|CH|berg|970
+Charmey|CH|berg|890
+Saint-Cergue|CH|berg|1040
+La Chaux-de-Fonds|CH|berg|1000
+Airolo|CH|berg|1170
+Bosco Gurin|CH|berg|1500|Bosco;Gurin;Bosco Gurin
+Malbun|LI|berg|1600
+Zürich|CH|stadt|410
+Bern|CH|stadt|540
+Basel|CH|stadt|260
+Genf|CH|stadt|375
+Lausanne|CH|stadt|500
+Luzern|CH|stadt|436
+Chur|CH|stadt|590
+St. Gallen|CH|stadt|670
+Sitten|CH|stadt|500|Sion
+Lugano|CH|wasser|273
+Locarno|CH|wasser|205
+St. Anton am Arlberg|AT|berg|1300
+Lech|AT|berg|1440
+Warth|AT|berg|1490
+Ischgl|AT|berg|1370
+Galtür|AT|berg|1580
+Serfaus|AT|berg|1430
+Nauders|AT|berg|1390
+Sölden|AT|berg|1370
+Obergurgl|AT|berg|1910
+Kühtai|AT|berg|2020
+Seefeld in Tirol|AT|berg|1180
+Neustift im Stubaital|AT|berg|990
+Mayrhofen|AT|berg|630
+Hintertux|AT|berg|1490
+Gerlos|AT|berg|1250
+Kitzbühel|AT|berg|760
+Fieberbrunn|AT|berg|790
+Ellmau|AT|berg|800
+Achenkirch|AT|berg|920
+Berwang|AT|berg|1340
+Lermoos|AT|berg|990
+Tannheim|AT|berg|1100
+Damüls|AT|berg|1430
+Schruns|AT|berg|690
+Gargellen|AT|berg|1420
+Kleinwalsertal|AT|berg|1090|Riezlern;Hirschegg|Vorarlberg
+Saalbach|AT|berg|1000
+Zell am See|AT|berg|750
+Kaprun|AT|berg|780
+Bad Gastein|AT|berg|1000
+Obertauern|AT|berg|1750
+Flachau|AT|berg|920
+Wagrain|AT|berg|840
+Mühlbach am Hochkönig|AT|berg|850
+Filzmoos|AT|berg|1050
+Katschberg|AT|berg|1640|Katschberghöhe
+Schladming|AT|berg|740
+Ramsau am Dachstein|AT|berg|1130
+Altaussee|AT|berg|720
+Gosau|AT|berg|760
+Tauplitz|AT|berg|890
+Hinterstoder|AT|berg|590
+Mariazell|AT|berg|860
+Lackenhof|AT|berg|800
+Semmering|AT|berg|980
+Heiligenblut|AT|berg|1290
+Bad Kleinkirchheim|AT|berg|1080
+Turracher Höhe|AT|berg|1760|Turracherhöhe;Turracher Hohe;Turrach
+Matrei in Osttirol|AT|berg|970
+Obertilliach|AT|berg|1450
+Sillian|AT|berg|1100
+Wien|AT|stadt|170
+Salzburg|AT|stadt|424
+Innsbruck|AT|stadt|574
+Graz|AT|stadt|353
+Linz|AT|stadt|266
+Klagenfurt|AT|stadt|446
+Bregenz|AT|wasser|400
+Garmisch-Partenkirchen|DE|berg|710
+Mittenwald|DE|berg|910
+Oberammergau|DE|berg|840
+Oberstdorf|DE|berg|810
+Balderschwang|DE|berg|1040
+Oberstaufen|DE|berg|790
+Bad Hindelang|DE|berg|820
+Nesselwang|DE|berg|860
+Pfronten|DE|berg|850
+Berchtesgaden|DE|berg|570
+Reit im Winkl|DE|berg|700
+Bayrischzell|DE|berg|800
+Schliersee|DE|berg|780
+Lenggries|DE|berg|680
+Feldberg im Schwarzwald|DE|berg|1270|Feldberg
+Todtnauberg|DE|berg|1020
+Hinterzarten|DE|berg|890
+Schonach|DE|berg|880
+Baiersbronn|DE|berg|550
+Freudenstadt|DE|berg|730
+Winterberg|DE|berg|670
+Willingen|DE|berg|560|Willingen|Hessen
+Bayerisch Eisenstein|DE|berg|720
+Bodenmais|DE|berg|690
+Sankt Englmar|DE|berg|800
+Bischofsgrün|DE|berg|680
+Oberwiesenthal|DE|berg|910
+Altenberg im Erzgebirge|DE|berg|750|Altenberg
+Klingenthal|DE|berg|580
+Oberhof|DE|berg|800|Oberhof|Thüringen
+Braunlage|DE|berg|560
+Schierke|DE|berg|620
+Sankt Andreasberg|DE|berg|600
+Gersfeld in der Rhön|DE|berg|480|Gersfeld
+Berlin|DE|stadt|40
+Hamburg|DE|stadt|10
+München|DE|stadt|520
+Köln|DE|stadt|50
+Frankfurt am Main|DE|stadt|110
+Stuttgart|DE|stadt|250
+Leipzig|DE|stadt|113
+Dresden|DE|stadt|113
+Nürnberg|DE|stadt|310
+Hannover|DE|stadt|55
+Bremen|DE|stadt|12
+Erfurt|DE|stadt|195
+Freiburg im Breisgau|DE|stadt|278
+Konstanz|DE|wasser|405
+Rostock|DE|wasser|13
+Westerland auf Sylt|DE|wasser|5|Westerland
+Livigno|IT|berg|1820
+Bormio|IT|berg|1220
+Santa Caterina Valfurva|IT|berg|1740|Santa Caterina;Santa Caterina Valfurva;Valfurva
+Madesimo|IT|berg|1530
+Aprica|IT|berg|1170
+Ponte di Legno|IT|berg|1260
+Passo del Tonale|IT|berg|1880
+Madonna di Campiglio|IT|berg|1520
+Andalo|IT|berg|1040
+Folgaria|IT|berg|1170
+San Martino di Castrozza|IT|berg|1450
+Canazei|IT|berg|1460
+Moena|IT|berg|1180
+Cavalese|IT|berg|1000
+Cortina d'Ampezzo|IT|berg|1220
+Arabba|IT|berg|1600
+Alleghe|IT|berg|980
+Corvara|IT|berg|1550|Corvara in Badia
+Wolkenstein in Gröden|IT|berg|1560|Selva;Wolkenstein;Selva Gardena;Selva di Val Gardena
+St. Ulrich in Gröden|IT|berg|1230|Ortisei
+Kastelruth|IT|berg|1060|Castelrotto
+Toblach|IT|berg|1240|Dobbiaco
+Innichen|IT|berg|1170|San Candido
+Bruneck|IT|berg|840|Brunico
+Sterzing|IT|berg|950|Vipiteno
+Sulden|IT|berg|1900|Solda
+Asiago|IT|berg|1000
+Sappada|IT|berg|1250
+Tarvisio|IT|berg|750
+Courmayeur|IT|berg|1220
+La Thuile|IT|berg|1440
+Breuil-Cervinia|IT|berg|2050
+Valtournenche|IT|berg|1520
+Gressoney-La-Trinité|IT|berg|1630
+Champoluc|IT|berg|1570
+Cogne|IT|berg|1530
+Alagna Valsesia|IT|berg|1190
+Macugnaga|IT|berg|1310
+Sestriere|IT|berg|2030
+Bardonecchia|IT|berg|1310
+Claviere|IT|berg|1760
+Sauze d'Oulx|IT|berg|1500
+Limone Piemonte|IT|berg|1000
+Prato Nevoso|IT|berg|1500
+Abetone|IT|berg|1390
+Sestola|IT|berg|1020
+Roccaraso|IT|berg|1240
+Ovindoli|IT|berg|1380
+Camigliatello Silano|IT|berg|1270
+Gambarie|IT|berg|1310
+Nicolosi am Ätna|IT|berg|700|Nicolosi
+Bozen|IT|stadt|262|Bolzano
+Mailand|IT|stadt|120
+Turin|IT|stadt|240
+Verona|IT|stadt|60
+Venedig|IT|stadt|2
+Triest|IT|stadt|10
+Bologna|IT|stadt|55
+Florenz|IT|stadt|50
+Rom|IT|stadt|20
+Neapel|IT|stadt|17
+Bari|IT|stadt|5
+Palermo|IT|stadt|15
+Catania|IT|stadt|10
+Cagliari|IT|stadt|5
+Genua|IT|wasser|20
+Sanremo|IT|wasser|15
+Rimini|IT|wasser|5
+Viareggio|IT|wasser|3
+Riva del Garda|IT|wasser|73
+Como|IT|wasser|200
+Olbia|IT|wasser|15
+Chamonix|FR|berg|1040|Chamonix-Mont-Blanc
+Megève|FR|berg|1110
+Les Contamines-Montjoie|FR|berg|1160
+La Clusaz|FR|berg|1040
+Le Grand-Bornand|FR|berg|930
+Les Gets|FR|berg|1170
+Morzine|FR|berg|980
+Avoriaz|FR|berg|1800
+Flaine|FR|berg|1600
+Samoëns|FR|berg|710
+Châtel|FR|berg|1200
+Les Saisies|FR|berg|1650
+Val d'Isère|FR|berg|1840
+Tignes|FR|berg|2070
+La Rosière|FR|berg|1850
+Les Arcs|FR|berg|1800
+La Plagne|FR|berg|1970
+Courchevel|FR|berg|1700
+Méribel|FR|berg|1450
+Les Menuires|FR|berg|1850
+Val Thorens|FR|berg|2300
+Valloire|FR|berg|1400
+Alpe d'Huez|FR|berg|1800|L'Alpe d'Huez
+Les Deux Alpes|FR|berg|1650
+Chamrousse|FR|berg|1700
+Villard-de-Lans|FR|berg|1020
+Autrans|FR|berg|1050
+Serre Chevalier|FR|berg|1400|La Salle-les-Alpes
+Montgenèvre|FR|berg|1850
+Vars|FR|berg|1650
+Orcières|FR|berg|1440
+Pra-Loup|FR|berg|1600
+Isola 2000|FR|berg|2000
+Auron|FR|berg|1600
+Valberg|FR|berg|1670
+Les Rousses|FR|berg|1120
+Métabief|FR|berg|1000
+Mouthe|FR|berg|940
+Gérardmer|FR|berg|670
+La Bresse|FR|berg|640
+Le Mont-Dore|FR|berg|1050|Mont-Dore
+Super-Besse|FR|berg|1350
+Font-Romeu|FR|berg|1750|Font-Romeu-Odeillo-Via
+Les Angles|FR|berg|1600
+Ax-les-Thermes|FR|berg|720
+Saint-Lary-Soulan|FR|berg|830
+Cauterets|FR|berg|930
+Barèges|FR|berg|1240
+Gourette|FR|berg|1350
+La Mongie|FR|berg|1750
+Paris|FR|stadt|40
+Lyon|FR|stadt|173
+Marseille|FR|stadt|30
+Bordeaux|FR|stadt|15
+Toulouse|FR|stadt|150
+Montpellier|FR|stadt|40
+Nantes|FR|stadt|15
+Rennes|FR|stadt|40
+Straßburg|FR|stadt|145|Strasbourg
+Lille|FR|stadt|25
+Dijon|FR|stadt|245
+Grenoble|FR|stadt|215
+Clermont-Ferrand|FR|stadt|385
+Nizza|FR|wasser|18|Nice
+Annecy|FR|wasser|450
+Biarritz|FR|wasser|20
+La Rochelle|FR|wasser|10
+Perpignan|FR|wasser|35
+Ajaccio|FR|wasser|18
+Saint-Malo|FR|wasser|10
+Brest|FR|wasser|50

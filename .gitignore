@@ -1,0 +1,4 @@
+node_modules/
+public/data/wetter.json
+public/data/wetter.neu.json
+.claude/

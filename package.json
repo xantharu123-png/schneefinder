@@ -1,0 +1,20 @@
+{
+  "name": "schneefinder",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Zeigt, wo es in DACH, Italien und Frankreich schneit, regnet, sonnig und warm ist",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/*.test.mjs",
+    "wetter": "node scripts/wetter-laden.mjs",
+    "orte": "node scripts/orte-suchen.mjs",
+    "fahrt": "node scripts/fahrt-bauen.mjs",
+    "raster": "node scripts/raster-bauen.mjs"
+  },
+  "devDependencies": {
+    "maplibre-gl": "^6.23.1",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
+  }
+}

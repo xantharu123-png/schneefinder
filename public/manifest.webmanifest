@@ -1,0 +1,16 @@
+{
+  "name": "Schneefinder",
+  "short_name": "Schneefinder",
+  "description": "Zeigt, wo es in den nächsten Tagen schneit, regnet, sonnig oder warm ist",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#12304f",
+  "icons": [
+    { "src": "icons/symbol-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/symbol-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/symbol-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

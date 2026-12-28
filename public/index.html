@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12304f">
+  <title>Schneefinder</title>
+  <meta name="description" content="Zeigt, wo es in den nächsten Tagen schneit, regnet, sonnig oder warm ist">
+  <meta name="robots" content="noindex">
+  <meta name="apple-mobile-web-app-title" content="Schneefinder">
+  <link rel="icon" href="icon.svg">
+  <link rel="apple-touch-icon" href="icons/symbol-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="leer">
+  <aside class="panel">
+    <header>
+      <h1>Schneefinder</h1>
+      <p id="stand" class="leise" role="status">Wetterdaten werden geladen …</p>
+    </header>
+    <div class="steuerung">
+      <fieldset><legend>Was suchst du?</legend><div id="ansichten" class="knoepfe"></div></fieldset>
+      <fieldset><legend>Wann?</legend><div id="tage" class="knoepfe schieben"></div></fieldset>
+      <fieldset><legend>Wo?</legend>
+        <div class="zeile"><div id="laender" class="knoepfe klein"></div>
+          <select id="art" aria-label="Art der Orte">
+            <option value="alle">Alle Orte</option><option value="berg">Berge</option><option value="stadt">Städte</option><option value="wasser">Seen und Meer</option>
+          </select></div>
+        <div id="start"></div>
+      </fieldset>
+    </div>
+    <main id="inhalt"></main>
+  </aside>
+  <section class="kartenbereich" aria-label="Wetterkarte">
+    <div id="karte"></div>
+    <div id="legende" class="legende"></div>
+  </section>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

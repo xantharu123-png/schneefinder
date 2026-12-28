@@ -1,0 +1,52 @@
+# Holt dreimal am Tag neue Wetterdaten und veröffentlicht die App auf GitHub Pages.
+name: Schneefinder online
+on:
+  schedule:
+    # Weltzeit. Abrufe um 4, 12 und 18 Uhr, je zwei Stunden später ein Ersatztermin, falls der Abruf scheiterte.
+    - cron: '17 4,6,12,14,18,20 * * *'
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      neu:
+        description: Wetterdaten auf jeden Fall neu laden
+        type: boolean
+        default: true
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: online
+  cancel-in-progress: false
+jobs:
+  online:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment:
+      name: github-pages
+      url: ${{ steps.veroeffentlichen.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Tests
+        run: npm test
+      - id: seite
+        uses: actions/configure-pages@v6
+      - name: Wetterdaten
+        id: daten
+        run: node scripts/aktualisieren.mjs
+        env:
+          SEITE: ${{ steps.seite.outputs.base_url }}
+          EREIGNIS: ${{ github.event_name }}
+          NEU: ${{ inputs.neu }}
+      - uses: actions/upload-pages-artifact@v5
+        if: steps.daten.outputs.veroeffentlichen == 'true'
+        with:
+          path: public
+      - id: veroeffentlichen
+        if: steps.daten.outputs.veroeffentlichen == 'true'
+        uses: actions/deploy-pages@v5
