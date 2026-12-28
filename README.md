@@ -26,10 +26,12 @@ Beim ersten Start lädt die App rund fünf Minuten Daten, danach alle acht Stund
 
 | Datei | Aufgabe |
 |---|---|
-| `scripts/orte-liste.txt` | Liste der Orte. Zeile ergänzen, dann `npm run orte`, `npm run fahrt` und `npm run wetter` |
+| `scripts/orte-liste.txt` | Liste der Orte. Zeile ergänzen, dann `npm run orte`, `npm run fahrt`, `npm run sonne` und `npm run wetter` |
 | `scripts/wetter-laden.mjs` | holt die Prognosen der sieben Wetterdienste |
 | `scripts/messwerte-laden.mjs` | holt gemessene Schneehöhen aus neun Messnetzen |
 | `scripts/schneehoehe.mjs` | schätzt die Schneehöhe je Ort aus den Stationen und schreibt sie sieben Tage fort |
+| `scripts/sonne.mjs` | gleicht Sonne und Temperatur an Messwerte an |
+| `scripts/sonne-bauen.mjs`, `daten/schatten.json` | Schatten der Berge je Ort und Kartenfeld; nach Änderungen an Orten oder Raster `npm run sonne` (rund 6 Minuten) |
 | `public/fahrzeit.js` | Fahrzeiten ab dem Startort, im Winter ohne gesperrte Pässe, rechnet im Browser |
 | `scripts/fahrt-bauen.mjs` | Grundlage dafür; nach Änderungen an Orten, Parkorten oder Pässen `npm run fahrt` |
 | `scripts/aktualisieren.mjs` | entscheidet bei GitHub, ob neue Wetterdaten nötig sind |
@@ -51,6 +53,12 @@ Beim ersten Start lädt die App rund fünf Minuten Daten, danach alle acht Stund
 - **Ohne Station in der Gegend** (Jura, Vogesen, Teile Italiens) bleibt der gerechnete Wert der Wetterdienste.
 - **Die nächsten Tage:** Neuschnee und Tauen sind mit 130 Stationen vom 14. bis 28.12.2026 geeicht (Fehler nach
   fünf bis sieben Tagen im Mittel 7 cm). Das schnellere Tauen von März bis Oktober ist eine Annahme.
+- **Sonne:** Die Prognosen kennen den Schatten der Berge nicht und zählen halb bewölkte Stunden voll. Beides ist
+  abgeglichen. Gelernt an Schweizer Stationen (Januar bis Oktober 2026), geprüft an Stationen in Österreich und
+  Frankreich ab 28.11.2026: Fehler drei Tage voraus 1,4 statt 2,9 Stunden. Der Schatten gilt im Umkreis von 400 m.
+- **Temperatur:** Die Prognosen sind in der Höhe zu kalt, in engen Tälern im Winter eher zu warm. Die Korrektur nach Höhe
+  senkt den Fehler nur leicht (Winter, drei Tage voraus: 1,6 bis 2,0 statt 1,9 bis 2,4 Grad). Kaltluft in Tälern bleibt
+  schwierig. Ausserhalb von Schweiz, Österreich und französischen Alpen ist beides nicht geprüft.
 - **Fahrzeiten** gelten ohne Stau, Pausen und Wartezeit am Autoverlad. Ob ein Pass gerade offen ist, weiss die App
   nicht: Von November bis Mai meidet sie 57 Pässe. Über sechs Stunden Fahrt gibt es nur einen Hinweis.
 - **Nicht jeder Dienst reicht sieben Tage:** Météo-France rund vier, MeteoSchweiz fünf Tage und nur im Alpenraum.
@@ -60,4 +68,6 @@ Beim ersten Start lädt die App rund fünf Minuten Daten, danach alle acht Stund
 Schneemessungen: SLF, GeoSphere Austria, Lawinenwarndienst Tirol, Wetterdienst Südtirol, Meteotrentino,
 ARPA Lombardia, Météo-France, DWD. Fahrzeiten: OSRM und Valhalla (FOSSGIS), Daten © OpenStreetMap (ODbL).
 Der gewählte Startort geht zur Berechnung an diese Routendienste und wird sonst nur auf dem eigenen Gerät gespeichert.
+Abgleich von Sonne und Temperatur: MeteoSchweiz, GeoSphere Austria, Météo-France. Höhendaten: Terrain Tiles auf AWS (Mapzen/Tilezen,
+unter anderem SRTM und EU-DEM, mit Daten von Copernicus).
 Wetterdaten: Open-Meteo.com (CC BY 4.0), nur für private Nutzung. Ortskoordinaten: GeoNames (CC BY 4.0). Karte: OpenFreeMap, OpenMapTiles, OpenStreetMap.

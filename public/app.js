@@ -11,7 +11,7 @@ const ANSICHTEN = {
   kinder: { knopf: 'Schnee mit Kindern', titel: 'Beste Orte für Schnee mit Kindern', legende: 'Eignung für Schnee mit Kindern (0–100)', ab: [20, 40, 60, 75, 85], farben: ['#d3efd6', '#9bd9a2', '#55bd62', '#0a8f20', '#00610f'], text: ['ab 20', '40', '60', '75', '85'] },
   schnee: { knopf: 'Neuschnee', titel: 'Hier schneit es am meisten', legende: 'Neuschnee in cm', ab: [1, 3, 8, 15, 25, 40], farben: ['#cce3fd', '#9dc8f7', '#6aabf1', '#257de0', '#1757ac', '#0e3d7e'], text: ['ab 1', '3', '8', '15', '25', '40'] },
   decke: { knopf: 'Schnee am Boden', titel: 'Hier liegt am meisten Schnee', legende: 'Schnee am Boden in cm', ab: [2, 10, 25, 50, 80, 120], farben: ['#e4defb', '#c5b8f5', '#a08cee', '#6a4ce2', '#4c32b0', '#331f80'], text: ['ab 2', '10', '25', '50', '80', '120'] },
-  sonne: { knopf: 'Sonne', titel: 'Hier scheint am meisten Sonne', legende: 'Sonnenstunden pro Tag', ab: [1, 2, 4, 6, 8], farben: ['#fdf0d2', '#fad07a', '#f2b033', '#d98a00', '#a66200'], text: ['ab 1', '2', '4', '6', '8'] },
+  sonne: { knopf: 'Sonne', titel: 'Hier scheint am meisten Sonne', legende: 'Sonnenstunden pro Tag', ab: [1, 2, 3, 5, 7], farben: ['#fdf0d2', '#fad07a', '#f2b033', '#d98a00', '#a66200'], text: ['ab 1', '2', '3', '5', '7'] },
   temp: { knopf: 'Wärme', titel: 'Hier wird es am wärmsten', legende: 'Höchsttemperatur in °C', ab: [-99, -10, -5, -1, 3, 8, 13], farben: ['#1757ac', '#519ced', '#b6d5f8', '#e8e8e8', '#f6b9b5', '#ec6a63', '#b3262b'], text: ['kälter', '−10', '−5', '−1', '3', '8', '13'] },
   regen: { knopf: 'Regen', titel: 'Hier bleibt es am trockensten', legende: 'Regen in mm', ab: [1, 3, 8, 15, 30], farben: ['#c8efe6', '#8fdcc9', '#4cc4a9', '#009c7e', '#00614e'], text: ['ab 1', '3', '8', '15', '30'] },
 };
@@ -181,9 +181,16 @@ function listeZeichnen() {
       <p>Die Eignung für Kinder zählt Schnee am Boden (45 Punkte), kein Regen (20), Sonne (15), Neuschnee (10) und angenehme Temperatur (10). Jeder Dienst bewertet einzeln, dann zählt der Durchschnitt. Sind sich die Dienste uneinig, sinkt die Punktzahl.</p>
       <p>Die farbige Fläche gilt für die mittlere Höhe einer Gegend, die Punkte gelten für den Ort selbst. Im Tal kann es darum regnen, obwohl die Fläche Schnee zeigt.</p>
       <p>Schnee am Boden startet bei der heutigen Messung: ${daten.stationen} Stationen aus neun Messnetzen. Liegt keine Station im Ort, wird aus den Stationen der Gegend und der Höhenlage geschätzt. Danach rechnet die App mit jedem Wetterdienst Neuschnee dazu und Tauen weg.</p>
+      <p>Sonne und Temperatur sind an 123 Messstationen angeglichen: Die App zieht den Schatten der Berge ab. Und sie rechnet ein, dass die Dienste die Sonne meist überschätzen und in der Höhe zu kalt liegen. Enge Täler können an klaren Wintertagen trotzdem kälter sein.</p>
       <p>«Unsicher» heisst: Je nach Nachbarstation könnte genug Schnee liegen oder auch nicht. Prüfe dann vor der Fahrt eine Webcam.</p>${ausfaelle()}
-      <p>Messwerte: SLF, GeoSphere Austria, Lawinenwarndienst Tirol, Wetterdienst Südtirol, Meteotrentino, ARPA Lombardia, Météo-France, DWD.</p>
+      <p>Messwerte: SLF, GeoSphere Austria, Lawinenwarndienst Tirol, Wetterdienst Südtirol, Meteotrentino, ARPA Lombardia, Météo-France, DWD. Abgleich von Sonne und Temperatur: MeteoSchweiz, GeoSphere Austria, Météo-France. Höhendaten: Terrain Tiles (Mapzen).</p>
       <p>Fahrzeiten: OSRM und Valhalla (FOSSGIS), Daten © OpenStreetMap (ODbL). Ob ein Pass gerade offen ist, weiss die App nicht: Von November bis Mai meidet sie 57 Pässe, die dann üblicherweise gesperrt sind.</p></details>`;
+}
+
+function sonnenSatz(o) {
+  if (!o.sonneMax) return '';
+  const h = Math.round(zustand.tage.reduce((s, t) => s + o.sonneMax[t], 0) / zustand.tage.length);
+  return `<p class="herkunft">Schatten der Berge: Im Ort ${h <= 1 ? 'ist höchstens rund eine Stunde' : `sind höchstens rund ${h} Stunden`} Sonne am Tag möglich, weiter oben oft mehr.</p>`;
 }
 
 function ortZeichnen() {
@@ -203,7 +210,7 @@ function ortZeichnen() {
     ${fakt(`Sonne${proTag()}`, std(k.sonne), spanne('sonne', menge))}${fakt('Höchstwert', grad(k.temp), spanne('temp', zahl))}${fakt('Für Kinder', `${k.punkte}`, '<small>von 100 Punkten</small>')}</dl>
     ${stimmen(k, zustand.ansicht)}${k.vielSchnee ? `<p class="hinweis">Starker Schneefall: Strassenlage prüfen</p>` : ''}
     <p class="herkunft${k.unsicher ? ' hinweis' : ''}">${herkunft(o, k)}</p>
-    ${fahrtSatz(o)}
+    ${sonnenSatz(o)}${fahrtSatz(o)}
     <h3>Was sagt welcher Dienst?</h3><div class="tabelle"><table><thead><tr><th>Dienst</th>${kopf}</tr></thead><tbody>${dienste}
     <tr class="gesamt"><td>App-Wert</td>${zelle(menge(k.schnee))}${zelle(zahl(k.decke))}${zelle(menge(k.regen))}${zelle(menge(k.sonne))}${zelle(grad(k.temp))}</tr></tbody></table></div>
     <h3>Die ganze Woche</h3><div class="tabelle"><table><thead><tr><th>Tag</th>${kopf}</tr></thead><tbody>${alle.map((x, i) => `<tr class="${zustand.tage.includes(i) ? 'gewaehlt' : ''}"><td>${datum(daten.tage[i], { weekday: 'short', day: 'numeric', month: 'short' })}</td>${zelle(menge(x.schnee))}${zelle(zahl(x.decke))}${zelle(menge(x.regen))}${zelle(menge(x.sonne))}${zelle(grad(x.temp))}</tr>`).join('')}</tbody></table></div>

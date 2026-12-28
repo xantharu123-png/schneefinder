@@ -5,6 +5,7 @@ import { setDefaultAutoSelectFamilyAttemptTimeout } from 'node:net';
 import { pathToFileURL } from 'node:url';
 import { messwerteLaden } from './messwerte-laden.mjs';
 import { startwert, fortschreiben } from './schneehoehe.mjs';
+import { freieStunden, anteilAm, sonneAngleichen, tempAngleichen } from './sonne.mjs';
 
 export const DIENSTE = [
   { id: 'ecmwf_ifs', name: 'ECMWF', land: 'Europa' },
@@ -77,7 +78,7 @@ const reihe = (tag, groesse, dienst) => {
 export async function wetterLaden(melde = () => {}) {
   abbruch = null;
   const lies = async p => JSON.parse(await readFile(new URL(p, import.meta.url), 'utf8'));
-  const orte = await lies('../daten/orte.json'), raster = await lies('../daten/raster.json');
+  const orte = await lies('../daten/orte.json'), raster = await lies('../daten/raster.json'), schatten = await lies('../daten/schatten.json');
   const punkte = raster.punkte.map(([z, s]) => ({ lat: raster.rahmen.sued + z * raster.schritt.lat, lon: raster.rahmen.west + s * raster.schritt.lon }));
   const ortTeile = stuecke(orte, 40), rasterTeile = stuecke(punkte, 100);
   let fertig = 0; const gesamt = ortTeile.length + rasterTeile.length;
@@ -92,9 +93,14 @@ export async function wetterLaden(melde = () => {}) {
 
   const monat = new Date().getMonth() + 1;
   // Werte je Dienst; Schnee am Boden startet bei der Messung und wird mit jedem Dienst fortgeschrieben.
-  const werte = (tag, dienste, mess) => {
+  // Sonne und Temperatur werden erst danach an Messwerte angeglichen: Das Tauen ist mit den rohen Temperaturen geeicht.
+  const eins = (x, f) => (x == null ? null : +f(x).toFixed(1));
+  const werte = (tag, dienste, mess, punkt, anteile) => {
     const w = Object.fromEntries(Object.keys(GROESSEN).map(g => [g, dienste.map(d => reihe(tag, g, d))]));
     if (mess) w.decke = dienste.map((_, i) => (w.schnee[i] && w.temp[i] ? fortschreiben(mess.cm, { schnee: w.schnee[i], regen: w.regen[i] ?? [], temp: w.temp[i] }, monat) : null));
+    const frei = tag.time.map(t => freieStunden(t, punkt.lat, punkt.lon)), anteil = tag.time.map(t => anteilAm(t, anteile));
+    w.sonne = w.sonne.map(r => r && r.map((v, t) => eins(v, x => sonneAngleichen(x, frei[t], anteil[t]))));
+    w.temp = w.temp.map(r => r && r.map((v, t) => eins(v, x => tempAngleichen(x, punkt.hoehe, tag.time[t]))));
     return w;
   };
   const mittel = reihen => Array.from({ length: TAGE }, (_, t) => {
@@ -102,10 +108,12 @@ export async function wetterLaden(melde = () => {}) {
     return v.length ? +(v.reduce((a, b) => a + b, 0) / v.length).toFixed(1) : null;
   });
   const rasterHoehe = rasterRoh.flat().map(r => r.elevation);
-  const rasterWerte = rasterTage.map((tag, i) => werte(tag, RASTER_DIENSTE, startwert({ ...punkte[i], hoehe: rasterHoehe[i] }, stationen)));
+  const rasterWerte = rasterTage.map((tag, i) => { const p = { ...punkte[i], hoehe: rasterHoehe[i] }; return werte(tag, RASTER_DIENSTE, startwert(p, stationen), p, schatten.raster[i]); });
+  // Höchstens mögliche Sonnenstunden, nur wo die Berge spürbar Schatten werfen
+  const sonneMax = (o, tage) => { const a = tage.map(t => anteilAm(t, schatten.orte[o.id])); return Math.min(...a) < 0.9 ? tage.map((t, i) => +(freieStunden(t, o.lat, o.lon) * a[i]).toFixed(1)) : undefined; };
   const daten = {
     stand: new Date().toISOString(), tage: ortTage[0].time, dienste: DIENSTE, messnetze: uebersicht, stationen: stationen.length,
-    orte: orte.map((o, i) => { const mess = startwert(o, stationen); return { ...o, mess, w: werte(ortTage[i], DIENSTE.map(d => d.id), mess) }; }),
+    orte: orte.map((o, i) => { const mess = startwert(o, stationen); return { ...o, mess, sonneMax: sonneMax(o, ortTage[i].time), w: werte(ortTage[i], DIENSTE.map(d => d.id), mess, o, schatten.orte[o.id]) }; }),
     raster: { ...raster, w: Object.fromEntries(Object.keys(GROESSEN).map(g => [g, rasterWerte.map(w => mittel(w[g]))])) },
   };
   const ziel = new URL('../public/data/wetter.json', import.meta.url), neu = new URL('../public/data/wetter.neu.json', import.meta.url);

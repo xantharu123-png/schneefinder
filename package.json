@@ -10,6 +10,7 @@
     "wetter": "node scripts/wetter-laden.mjs",
     "orte": "node scripts/orte-suchen.mjs",
     "fahrt": "node scripts/fahrt-bauen.mjs",
+    "sonne": "node scripts/sonne-bauen.mjs",
     "raster": "node scripts/raster-bauen.mjs"
   },
   "devDependencies": {

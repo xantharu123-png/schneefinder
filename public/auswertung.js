@@ -56,11 +56,11 @@ export function kennzahlen(ort, tage) {
   return k;
 }
 
-// 0 bis 100: Wie gut eignet sich der Ort, um mit Kindern im Schnee zu spielen?
+// 0 bis 100: Wie gut eignet sich der Ort, um mit Kindern im Schnee zu spielen? Fünf Stunden Sonne geben die volle Punktzahl.
 export function kinderPunkte({ schnee, regen, sonne, temp, decke, tage }) {
   const neu = (schnee ?? 0) / tage, nass = (regen ?? 0) / tage, d = decke ?? 0, t = temp ?? 0;
   const angenehm = t < -6 ? 1 - (-6 - t) / 8 : t > 2 ? 1 - (t - 2) / 7 : 1;
-  let p = 45 * grenze((d - 3) / 37) + 20 * (1 - grenze(nass / 4)) + 15 * grenze((sonne ?? 0) / 7) + 10 * grenze(neu / 5) + 10 * grenze(angenehm);
+  let p = 45 * grenze((d - 3) / 37) + 20 * (1 - grenze(nass / 4)) + 15 * grenze((sonne ?? 0) / 5) + 10 * grenze(neu / 5) + 10 * grenze(angenehm);
   if (d < 5 && neu < 3) p *= 0.25;  // kein Schnee zum Spielen
   if (neu >= 20) p -= 15;           // Schneesturm: schlechte Sicht, heikle Strassen
   return grenze(p, 0, 100);
