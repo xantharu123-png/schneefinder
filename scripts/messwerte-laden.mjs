@@ -5,10 +5,16 @@ import { pathToFileURL } from 'node:url';
 import { entfernung } from '../public/auswertung.js';
 
 const MAX_ALTER = 60 * 3600_000; // Handmessungen gibt es höchstens einmal am Tag, am Wochenende seltener
-const roh = async u => {
-  const r = await fetch(u, { signal: AbortSignal.timeout(30_000) });
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
-  return r;
+const roh = async (u, versuch = 1) => {
+  try {
+    const r = await fetch(u, { signal: AbortSignal.timeout(30_000) });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    return r;
+  } catch (e) {
+    if (versuch === 3 || /^HTTP 4/.test(e.message)) throw new Error([e.message, e.cause?.code ?? e.cause?.message].filter(Boolean).join(', '));
+    await new Promise(r => setTimeout(r, versuch * 4000));
+    return roh(u, versuch + 1);
+  }
 };
 const json = async u => (await roh(u)).json();
 const text = async u => (await roh(u)).text();
