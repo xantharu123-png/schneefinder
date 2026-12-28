@@ -1,6 +1,7 @@
 // Holt die Prognosen von sieben Wetterdiensten (über Open-Meteo) und die gemessenen Schneehöhen,
 // verbindet beides und schreibt public/data/wetter.json.
 import { readFile, writeFile, rename } from 'node:fs/promises';
+import { setDefaultAutoSelectFamilyAttemptTimeout } from 'node:net';
 import { pathToFileURL } from 'node:url';
 import { messwerteLaden } from './messwerte-laden.mjs';
 import { startwert, fortschreiben } from './schneehoehe.mjs';
@@ -27,6 +28,8 @@ const TAGE = 7;
 
 // Gratis erlaubt sind 600 Abrufe pro Minute; ein Ort zählt je 10 Werte als ein Abruf.
 const PRO_MINUTE = 560;
+setDefaultAutoSelectFamilyAttemptTimeout(3000); // Node gibt Verbindungen sonst nach 0,25 s auf, von Übersee zu knapp
+const VERSUCHE = 8; // Pausen dazwischen: 3, 6, 12, 24, 45, 45, 45 Sekunden
 const GLEICHZEITIG = 3; // mehr lehnt der Dienst ab
 const verbraucht = [];
 let offen = 0, abbruch = null; // abbruch: Stunden- oder Tageslimit erreicht, der Rest braucht es nicht mehr zu versuchen
@@ -58,9 +61,10 @@ async function abfrage(punkte, dienste) {
       text = await antwort.text();
       if (antwort.ok) return [JSON.parse(text)].flat();
       text = `HTTP ${antwort.status}: ${text.slice(0, 200)}`;
-    } catch (e) { text = e.message; } finally { offen--; }
-    if (versuch === 4 || /Hourly|Daily/i.test(text)) throw abbruch ??= new Error(`Wetterabruf fehlgeschlagen: ${text}`);
-    await new Promise(r => setTimeout(r, /Minutely/i.test(text) ? 61_000 : versuch * 3_000));
+    } catch (e) { text = [e.message, e.cause?.code ?? e.cause?.message].filter(Boolean).join(', '); } finally { offen--; }
+    if (versuch === VERSUCHE || /Hourly|Daily/i.test(text)) throw abbruch ??= new Error(`Wetterabruf fehlgeschlagen: ${text}`);
+    console.log(`Versuch ${versuch} von ${VERSUCHE} gescheitert: ${text}`);
+    await new Promise(r => setTimeout(r, /Minutely/i.test(text) ? 61_000 : Math.min(45, 1.5 * 2 ** versuch) * 1000));
   }
 }
 
