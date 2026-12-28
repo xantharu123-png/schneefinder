@@ -23,9 +23,8 @@ jobs:
   online:
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    environment:
-      name: github-pages
-      url: ${{ steps.veroeffentlichen.outputs.page_url }}
+    outputs:
+      veroeffentlichen: ${{ steps.daten.outputs.veroeffentlichen }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -47,6 +46,15 @@ jobs:
         if: steps.daten.outputs.veroeffentlichen == 'true'
         with:
           path: public
-      - id: veroeffentlichen
-        if: steps.daten.outputs.veroeffentlichen == 'true'
+  # Eigener Schritt: Direkt nach dem Hochladen findet GitHub das Paket manchmal noch nicht.
+  veroeffentlichen:
+    needs: online
+    if: needs.online.outputs.veroeffentlichen == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.seite.outputs.page_url }}
+    steps:
+      - id: seite
         uses: actions/deploy-pages@v5
