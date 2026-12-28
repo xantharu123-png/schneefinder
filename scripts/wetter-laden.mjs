@@ -50,6 +50,9 @@ async function abfrage(punkte, dienste) {
 
 const stuecke = (liste, n) => Array.from({ length: Math.ceil(liste.length / n) }, (_, i) => liste.slice(i * n, (i + 1) * n));
 
+// Stationen, die die App für einen gesuchten Ort braucht
+export const fuerSuche = stationen => stationen.map(({ name, quelle, lat, lon, hoehe, cm, zeit }) => ({ name, quelle, lat, lon, hoehe, cm, zeit }));
+
 export async function wetterLaden(melde = () => {}) {
   abbruch = null;
   const lies = async p => JSON.parse(await readFile(new URL(p, import.meta.url), 'utf8'));
@@ -75,7 +78,7 @@ export async function wetterLaden(melde = () => {}) {
   const rasterWerte = rasterTage.map((tag, i) => { const p = { ...punkte[i], hoehe: rasterHoehe[i] }; return werteJeDienst(tag, RASTER_DIENSTE, startwert(p, stationen)?.cm, p, anteile(tag.time, schatten.raster[i])); });
   const daten = {
     stand: new Date().toISOString(), tage: ortTage[0].time, dienste: DIENSTE, messnetze: uebersicht, stationen: stationen.length,
-    messungen: stationen.map(({ name, quelle, lat, lon, hoehe, cm, zeit }) => ({ name, quelle, lat, lon, hoehe, cm, zeit })), // für gesuchte Orte
+    messungen: fuerSuche(stationen),
     orte: orte.map((o, i) => ortFertig(o, ortTage[i], stationen, anteile(ortTage[i].time, schatten.orte[o.id]))),
     raster: { ...raster, w: Object.fromEntries(Object.keys(GROESSEN).map(g => [g, rasterWerte.map(w => mittel(w[g]))])) },
   };
